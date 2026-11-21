@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#005744">
+<title>Christmas Village | Kids&Us</title>
+<style>
+:root{--green:#005744;--pink:#ed5270;--cream:#fff8eb;--gold:#e5bd59}
+*{box-sizing:border-box}
+body{margin:0;background:#fff8eb;color:#075541;font-family:Georgia,serif}
+header{text-align:center;padding:24px 14px 12px}
+header h1{margin:0;color:#005744;font-size:clamp(28px,5vw,44px)}
+header p{margin:9px 0 0;color:#a83252;font:16px/1.5 Arial,sans-serif}
+main{width:min(1200px,96%);margin:0 auto 28px}
+.map-wrap{position:relative;width:100%;line-height:0;overflow:hidden;border-radius:8px;box-shadow:0 5px 22px #003d3020}
+.map-wrap img{display:block;width:100%;height:auto}
+.hotspot{position:absolute;transform:translate(-50%,-50%);width:var(--w);height:var(--h);left:var(--x);top:var(--y);border:2px solid transparent;border-radius:24px;background:transparent;cursor:pointer;padding:0}
+.hotspot:hover,.hotspot:focus-visible{background:#ffffff38;border-color:#fff;outline:2px solid var(--pink);outline-offset:1px}
+.hint{text-align:center;font:14px/1.5 Arial,sans-serif;color:#42685b;padding:14px}
+.modal{position:fixed;inset:0;z-index:10;background:#002f25d9;display:grid;place-items:center;padding:18px}
+.modal[hidden]{display:none}
+.dialog{position:relative;width:min(430px,100%);background:var(--cream);border:5px solid var(--gold);border-radius:24px;padding:30px 24px 24px;text-align:center;box-shadow:0 14px 45px #0006;line-height:1.5}
+.dialog .emoji{font-size:48px;line-height:1.2}
+.dialog h2{color:var(--green);font-size:28px;margin:12px 0}
+.dialog p{font:16px/1.65 Arial,sans-serif;color:#51483b;margin:0 0 20px}
+.close{position:absolute;right:12px;top:8px;border:0;background:none;color:#a83252;font-size:32px;cursor:pointer}
+.back{border:0;border-radius:30px;padding:12px 22px;background:#a83252;color:#fff;font-weight:bold;cursor:pointer}
+footer{text-align:center;color:#557267;font:12px Arial,sans-serif;padding:0 12px 24px}
+@media(max-width:600px){header{padding-top:18px}.hint{font-size:12px}.map-wrap{border-radius:4px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎄 Christmas Village 🎄</h1>
+<p>Tap a place on the map to discover the magic!</p>
+</header>
+<main>
+<div class="map-wrap" id="map">
+<img src="christmas-village-map.jpg" alt="Illustrated Christmas Village map">
+<!-- Hotspots are positioned as percentages of the original map image. -->
+<button class="hotspot" style="--x:47%;--y:24%;--w:10%;--h:9%" data-stop="toy" aria-label="Toy Shop"></button>
+<button class="hotspot" style="--x:62%;--y:24%;--w:15%;--h:9%" data-stop="christmas" aria-label="Christmas Shop"></button>
+<button class="hotspot" style="--x:73%;--y:32%;--w:19%;--h:6%" data-stop="santaHouse" aria-label="Santa's House"></button>
+<button class="hotspot" style="--x:40%;--y:35%;--w:12%;--h:6%" data-stop="bakery" aria-label="Bakery"></button>
+<button class="hotspot" style="--x:31%;--y:42%;--w:10%;--h:9%" data-stop="sweet" aria-label="Sweet Shop"></button>
+<button class="hotspot" style="--x:23%;--y:58%;--w:12%;--h:9%" data-stop="kids" aria-label="Kids&Us Square"></button>
+<button class="hotspot" style="--x:80%;--y:50%;--w:12%;--h:9%" data-stop="office" aria-label="Santa's Office"></button>
+<button class="hotspot" style="--x:45%;--y:66%;--w:13%;--h:6%" data-stop="entrance" aria-label="Entrance"></button>
+<button class="hotspot" style="--x:30%;--y:73%;--w:14%;--h:6%" data-stop="photocall" aria-label="Photocall"></button>
+<button class="hotspot" style="--x:56%;--y:76%;--w:17%;--h:9%" data-stop="information" aria-label="Information Desk"></button>
+<button class="hotspot" style="--x:73%;--y:66%;--w:10%;--h:9%" data-stop="meet" aria-label="Meet Santa"></button>
+</div>
+<p class="hint">✨ Choose any stop on the map. A little window will open with more information. ✨</p>
+</main>
+<div class="modal" id="modal" hidden>
+<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+<button class="close" id="close" aria-label="Close">×</button>
+<div class="emoji" id="popup-emoji"></div>
+<h2 id="popup-title"></h2>
+<p id="popup-description"></p>
+<button class="back" id="back">Back to the village</button>
+</section>
+</div>
+<footer>Christmas Village · A festive experience for little ones</footer>
+<script>
+(() => {
+const places = {
+ toy:{emoji:"🧸",title:"Toy Shop",description:"Welcome to the Toy Shop! Discover a magical collection of toys, surprises and festive fun for little ones."},
+ christmas:{emoji:"🎄",title:"Christmas Shop",description:"Step into our Christmas Shop and explore festive decorations, Christmas treasures and seasonal surprises."},
+ santaHouse:{emoji:"🏠",title:"Santa's House",description:"Take a peek inside Santa's magical home and discover where the Christmas magic begins!"},
+ bakery:{emoji:"🍪",title:"Bakery",description:"Visit our festive bakery for sweet treats, delicious goodies and a sprinkle of Christmas magic."},
+ sweet:{emoji:"🍬",title:"Sweet Shop",description:"A colourful little corner filled with festive sweetness and lovely treats!"},
+ kids:{emoji:"🎈",title:"Kids&Us Square",description:"A special space for our little visitors to enjoy fun activities, play and festive surprises."},
+ office:{emoji:"✉️",title:"Santa's Office",description:"Discover where Santa gets ready for Christmas and how his magical Christmas preparations happen."},
+ entrance:{emoji:"🎟️",title:"Entrance",description:"Welcome to Christmas Village! Your magical festive adventure starts right here."},
+ photocall:{emoji:"📸",title:"Photocall",description:"Capture your special Christmas memories at our festive photo spot. Don't forget to smile!"},
+ information:{emoji:"ℹ️",title:"Information Desk",description:"Need help finding your way around Christmas Village? Visit our information desk for event details and assistance."},
+ meet:{emoji:"🎅",title:"Meet Santa",description:"The moment everyone has been waiting for! Come and meet Santa and share your Christmas wishes."}
+};
+const modal=document.getElementById("modal");
+const close=()=>{modal.hidden=true};
+document.querySelectorAll(".hotspot").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const p=places[button.dataset.stop]; if(!p)return;
+  document.getElementById("popup-emoji").textContent=p.emoji;
+  document.getElementById("popup-title").textContent=p.title;
+  document.getElementById("popup-description").textContent=p.description;
+  modal.hidden=false; document.getElementById("close").focus();
+ });
+});
+document.getElementById("close").addEventListener("click",close);
+document.getElementById("back").addEventListener("click",close);
+modal.addEventListener("click",e=>{if(e.target===modal)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)close()});
+})();
+</script>
+</body>
+</html>
